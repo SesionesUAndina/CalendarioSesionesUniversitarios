@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agenda de Sesiones 2027 · UAndina</title>
+  <title>Agenda y Calendario de Sesiones 2027 · UAndina</title>
   <style>
     :root {
       --verde: #1e5631;
@@ -12,6 +12,8 @@
       --rojo: #c0392b;
       --gris: #f4f6f9;
       --borde: #e2e8f0;
+      --azul: #0369a1;
+      --amarillo: #b45309;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -22,7 +24,7 @@
       line-height: 1.4;
     }
     .app {
-      max-width: 1200px;
+      max-width: 1300px;
       margin: 0 auto;
       background: white;
       border-radius: 20px;
@@ -37,16 +39,8 @@
       gap: 12px;
       margin-bottom: 18px;
     }
-    h1 {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--verde);
-    }
-    .subtitle {
-      font-size: 13px;
-      color: #64748b;
-      margin-top: 2px;
-    }
+    h1 { font-size: 24px; font-weight: 700; color: var(--verde); }
+    .subtitle { font-size: 13px; color: #64748b; margin-top: 2px; }
     .resumen {
       display: flex;
       gap: 16px;
@@ -59,6 +53,32 @@
     }
     .resumen span strong { font-size: 16px; }
 
+    /* Pestañas principales */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--borde);
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+      color: #64748b;
+    }
+    .tab-btn.active {
+      background: var(--verde);
+      color: white;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Toolbar agenda */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -76,10 +96,7 @@
       cursor: pointer;
       transition: 0.15s;
     }
-    .filtro-btn.active {
-      background: var(--verde);
-      color: white;
-    }
+    .filtro-btn.active { background: var(--verde); color: white; }
     .buscador {
       margin-left: auto;
       padding: 8px 14px;
@@ -91,6 +108,7 @@
     }
     .buscador:focus { border-color: var(--verde); }
 
+    /* Agenda por meses */
     .mes-bloque {
       margin-bottom: 22px;
       border: 1px solid var(--borde);
@@ -108,15 +126,8 @@
       align-items: center;
       cursor: pointer;
     }
-    .mes-header .contador {
-      font-size: 12px;
-      opacity: 0.85;
-      font-weight: 400;
-    }
-    .mes-contenido {
-      padding: 6px 12px 12px;
-      background: white;
-    }
+    .mes-header .contador { font-size: 12px; opacity: 0.85; font-weight: 400; }
+    .mes-contenido { padding: 6px 12px 12px; background: white; }
     .mes-contenido.oculto { display: none; }
 
     .sesion {
@@ -125,7 +136,6 @@
       gap: 12px;
       padding: 10px 8px;
       border-bottom: 1px solid #f0f2f5;
-      transition: background 0.1s;
     }
     .sesion:last-child { border-bottom: none; }
     .sesion:hover { background: #f8fafc; }
@@ -138,23 +148,9 @@
       font-size: 12px;
       line-height: 1.2;
     }
-    .fecha-dia {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--verde);
-    }
-    .fecha-semana {
-      font-size: 10px;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .info-sesion {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .fecha-dia { font-size: 20px; font-weight: 700; color: var(--verde); }
+    .fecha-semana { font-size: 10px; color: #64748b; text-transform: uppercase; }
+    .info-sesion { flex: 1; display: flex; flex-direction: column; gap: 4px; }
     .titulo-sesion {
       font-weight: 600;
       font-size: 14px;
@@ -169,10 +165,9 @@
       border-radius: 10px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
     }
-    .etiqueta-consejo { background: #e0f2fe; color: #0369a1; }
-    .etiqueta-asamblea { background: #fef3c7; color: #b45309; }
+    .etiqueta-consejo { background: #e0f2fe; color: var(--azul); }
+    .etiqueta-asamblea { background: #fef3c7; color: var(--amarillo); }
     .etiqueta-extra { background: #fee2e2; color: #b91c1c; }
 
     .nota-input {
@@ -185,42 +180,134 @@
       font-family: inherit;
       resize: vertical;
       min-height: 28px;
-      transition: 0.15s;
     }
-    .nota-input:focus {
-      background: white;
-      border-color: var(--verde);
-      outline: none;
-    }
+    .nota-input:focus { background: white; border-color: var(--verde); outline: none; }
+    .acciones { display: flex; align-items: center; gap: 6px; }
+    .check-asistencia { width: 20px; height: 20px; accent-color: var(--verde); cursor: pointer; }
+    .sesion.asistida .titulo-sesion { text-decoration: line-through; opacity: 0.65; }
+    .sin-resultados { text-align: center; padding: 30px; color: #94a3b8; font-style: italic; }
 
-    .acciones {
+    /* ================= CALENDARIO MENSUAL ================= */
+    .cal-nav {
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
-    .check-asistencia {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--verde);
+    .cal-title { font-size: 20px; font-weight: 700; color: var(--verde); }
+    .cal-nav-btns { display: flex; gap: 8px; }
+    .cal-nav-btns button {
+      background: #eef2f7;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .sesion.asistida .titulo-sesion {
-      text-decoration: line-through;
-      opacity: 0.65;
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      overflow: hidden;
     }
-
-    .sin-resultados {
+    .cal-weekday {
+      background: #f8f9fb;
+      padding: 8px;
       text-align: center;
-      padding: 30px;
-      color: #94a3b8;
-      font-style: italic;
+      font-weight: 600;
+      font-size: 12px;
+      color: #4a5568;
+      border-bottom: 1px solid var(--borde);
     }
+    .cal-cell {
+      min-height: 95px;
+      border-right: 1px solid #eef2f7;
+      border-bottom: 1px solid #eef2f7;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: background 0.1s;
+      position: relative;
+    }
+    .cal-cell:hover { background: #f8fafc; }
+    .cal-cell.other { background: #fafafa; color: #bbb; }
+    .cal-cell.today { background: #e8f5e9; }
+    .cal-cell.holiday { background: #fff3e0; }
+    .cal-day-num {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-holiday-tag {
+      font-size: 8px;
+      background: var(--naranja);
+      color: white;
+      padding: 1px 4px;
+      border-radius: 6px;
+      max-width: 60px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .cal-eventos {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 3px;
+    }
+    .cal-evento {
+      font-size: 10px;
+      color: white;
+      padding: 2px 5px;
+      border-radius: 5px;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cal-evento.consejo { background: var(--azul); }
+    .cal-evento.asamblea { background: var(--amarillo); }
+    .cal-evento.extra { background: #b91c1c; }
 
-    @media (max-width: 600px) {
+    /* Panel lateral de detalle */
+    .cal-detalle {
+      margin-top: 16px;
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 16px;
+      background: #f8fafc;
+      min-height: 80px;
+    }
+    .cal-detalle h3 { font-size: 15px; color: var(--verde); margin-bottom: 8px; }
+    .cal-detalle .detalle-item {
+      background: white;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      border: 1px solid var(--borde);
+    }
+    .cal-detalle .detalle-item .titulo { font-weight: 600; font-size: 14px; }
+    .cal-detalle .detalle-item .tipo-tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+    .cal-detalle .vacio { color: #94a3b8; font-style: italic; font-size: 13px; }
+
+    @media (max-width: 700px) {
       .app { padding: 16px; }
       .sesion { flex-wrap: wrap; }
       .fecha-bloque { min-width: 70px; }
       .buscador { width: 100%; margin-left: 0; }
+      .cal-cell { min-height: 75px; }
+      .cal-evento { font-size: 8px; }
+      .cal-title { font-size: 16px; }
     }
   </style>
 </head>
@@ -228,68 +315,116 @@
 <div class="app">
   <header>
     <div>
-      <h1>📋 Agenda de Sesiones 2027</h1>
+      <h1>📋 Agenda y Calendario de Sesiones 2027</h1>
       <div class="subtitle">Consejos Universitarios y Asambleas · Universidad Andina</div>
     </div>
     <div class="resumen" id="resumen"></div>
   </header>
 
-  <div class="toolbar">
-    <button class="filtro-btn active" data-filtro="todas">Todas</button>
-    <button class="filtro-btn" data-filtro="consejo">Consejos</button>
-    <button class="filtro-btn" data-filtro="asamblea">Asambleas</button>
-    <button class="filtro-btn" data-filtro="extra">Extraordinaria</button>
-    <input class="buscador" type="text" id="buscador" placeholder="Buscar por fecha o tipo...">
+  <!-- Pestañas -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="agenda">📃 Agenda (lista)</button>
+    <button class="tab-btn" data-tab="calendario">📅 Calendario mensual</button>
   </div>
 
-  <div id="contenedor"></div>
+  <!-- Vista Agenda -->
+  <div id="tab-agenda" class="tab-content active">
+    <div class="toolbar">
+      <button class="filtro-btn active" data-filtro="todas">Todas</button>
+      <button class="filtro-btn" data-filtro="consejo">Consejos</button>
+      <button class="filtro-btn" data-filtro="asamblea">Asambleas</button>
+      <button class="filtro-btn" data-filtro="extra">Extraordinarias</button>
+      <input class="buscador" type="text" id="buscador" placeholder="Buscar por fecha o tipo...">
+    </div>
+    <div id="contenedorAgenda"></div>
+  </div>
+
+  <!-- Vista Calendario -->
+  <div id="tab-calendario" class="tab-content">
+    <div class="cal-nav">
+      <button id="calPrev" class="cal-nav-btns">← Anterior</button>
+      <div class="cal-title" id="calTitle">Marzo 2027</div>
+      <button id="calNext" class="cal-nav-btns">Siguiente →</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-detalle" id="calDetalle">
+      <h3>Detalle del día</h3>
+      <div class="vacio">Haz clic en un día para ver las sesiones programadas.</div>
+    </div>
+  </div>
 </div>
 
 <script>
 // ============================================================
-// DATOS DE LAS SESIONES 2027 (CORREGIDO: Asamblea extra = 15 marzo)
+// DATOS DE LAS SESIONES 2027 (ACTUALIZADO)
+// 1. Consejo universitario extraordinario: 05 marzo 2027
+// 2. Asamblea universitaria extraordinaria: 12 marzo 2027
 // ============================================================
 const SESIONES = [
-  { fecha: '2027-03-15', tipo: 'extra', titulo: 'Asamblea extraordinaria' },
-  { fecha: '2027-03-31', tipo: 'consejo', titulo: 'Consejo universitario ordinario' },
-  { fecha: '2027-04-29', tipo: 'consejo', titulo: 'Consejo universitario ordinario' },
-  { fecha: '2027-05-27', tipo: 'consejo', titulo: 'Consejo universitario ordinario' },
-  { fecha: '2027-06-25', tipo: 'consejo', titulo: 'Consejo universitario ordinario' },
-  { fecha: '2027-07-08', tipo: 'asamblea', titulo: 'Asamblea universitaria ordinaria' },
-  { fecha: '2027-07-26', tipo: 'consejo', titulo: 'Consejo universitario ordinario' },
-  { fecha: '2027-08-30', tipo: 'consejo', titulo: 'Consejo universitario ordinario' },
-  { fecha: '2027-09-28', tipo: 'consejo', titulo: 'Consejo universitario ordinario' },
-  { fecha: '2027-10-28', tipo: 'consejo', titulo: 'Consejo universitario ordinario' },
-  { fecha: '2027-11-30', tipo: 'consejo', titulo: 'Consejo universitario ordinario' },
-  { fecha: '2027-12-27', tipo: 'asamblea', titulo: 'Asamblea universitaria ordinaria' },
-  { fecha: '2027-12-30', tipo: 'consejo', titulo: 'Consejo universitario ordinario' }
+  { fecha: '2027-03-05', tipo: 'extra', titulo: 'Consejo universitario extraordinario', etiquetaCorta: 'Consejo Extraord.' },
+  { fecha: '2027-03-12', tipo: 'extra', titulo: 'Asamblea universitaria extraordinaria', etiquetaCorta: 'Asamblea Extraord.' },
+  { fecha: '2027-03-31', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' },
+  { fecha: '2027-04-29', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' },
+  { fecha: '2027-05-27', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' },
+  { fecha: '2027-06-25', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' },
+  { fecha: '2027-07-08', tipo: 'asamblea', titulo: 'Asamblea universitaria ordinaria', etiquetaCorta: 'Asamblea ord.' },
+  { fecha: '2027-07-26', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' },
+  { fecha: '2027-08-30', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' },
+  { fecha: '2027-09-28', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' },
+  { fecha: '2027-10-28', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' },
+  { fecha: '2027-11-30', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' },
+  { fecha: '2027-12-27', tipo: 'asamblea', titulo: 'Asamblea universitaria ordinaria', etiquetaCorta: 'Asamblea ord.' },
+  { fecha: '2027-12-30', tipo: 'consejo', titulo: 'Consejo universitario ordinario', etiquetaCorta: 'Consejo ord.' }
 ];
 
+// Feriados Perú 2027 (para el calendario)
+const HOLIDAYS = {
+  '2027-01-01': 'Año Nuevo',
+  '2027-03-25': 'Jueves Santo',
+  '2027-03-26': 'Viernes Santo',
+  '2027-05-01': 'Día del Trabajo',
+  '2027-06-07': 'Batalla de Arica',
+  '2027-06-29': 'San Pedro y San Pablo',
+  '2027-07-23': 'Capitán Quiñones',
+  '2027-07-28': 'Fiestas Patrias',
+  '2027-07-29': 'Fiestas Patrias',
+  '2027-08-06': 'Batalla de Junín',
+  '2027-08-30': 'Santa Rosa de Lima',
+  '2027-10-08': 'Combate de Angamos',
+  '2027-11-01': 'Todos los Santos',
+  '2027-12-08': 'Inmaculada Concepción',
+  '2027-12-09': 'Batalla de Ayacucho',
+  '2027-12-25': 'Navidad'
+};
+
 // ============================================================
-// ESTADO: asistencia y notas (localStorage)
+// ESTADO
 // ============================================================
 function cargarEstado() {
-  try {
-    return JSON.parse(localStorage.getItem('agenda2027_estado') || '{}');
-  } catch { return {}; }
+  try { return JSON.parse(localStorage.getItem('agenda2027_estado') || '{}'); }
+  catch { return {}; }
 }
 function guardarEstado(estado) {
   localStorage.setItem('agenda2027_estado', JSON.stringify(estado));
 }
-let estado = cargarEstado(); // { '2027-03-15': { asistida: true, nota: '...' } }
+let estado = cargarEstado();
 
 let filtroActual = 'todas';
 let textoBusqueda = '';
+let calFechaActual = new Date(2027, 2, 1); // Marzo 2027 (donde inician las sesiones)
 
-// ============================================================
-// UTILIDADES
-// ============================================================
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const DIAS_SEMANA = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 
 function parseFecha(f) {
   const [y, m, d] = f.split('-').map(Number);
   return new Date(y, m - 1, d);
+}
+function keyFromDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 function nombreMes(f) {
   const d = parseFecha(f);
@@ -302,13 +437,12 @@ function etiquetaTipo(tipo) {
 }
 
 // ============================================================
-// RENDERIZADO
+// RENDER AGENDA
 // ============================================================
-const contenedor = document.getElementById('contenedor');
+const contenedorAgenda = document.getElementById('contenedorAgenda');
 const resumenEl = document.getElementById('resumen');
 
-function render() {
-  // Filtrar sesiones
+function renderAgenda() {
   const filtradas = SESIONES.filter(s => {
     if (filtroActual !== 'todas' && s.tipo !== filtroActual) return false;
     if (textoBusqueda) {
@@ -321,7 +455,6 @@ function render() {
     return true;
   });
 
-  // Agrupar por mes
   const porMes = {};
   filtradas.forEach(s => {
     const mes = nombreMes(s.fecha);
@@ -329,16 +462,14 @@ function render() {
     porMes[mes].push(s);
   });
 
-  // Ordenar meses
   const ordenMeses = Object.keys(porMes).sort((a, b) => {
     const idxA = MESES.findIndex(m => a.startsWith(m));
     const idxB = MESES.findIndex(m => b.startsWith(m));
     return idxA - idxB;
   });
 
-  // Renderizar
   if (ordenMeses.length === 0) {
-    contenedor.innerHTML = '<div class="sin-resultados">No se encontraron sesiones con esos filtros.</div>';
+    contenedorAgenda.innerHTML = '<div class="sin-resultados">No se encontraron sesiones con esos filtros.</div>';
   } else {
     let html = '';
     ordenMeses.forEach(mes => {
@@ -357,29 +488,24 @@ function render() {
         const diaSemana = DIAS_SEMANA[d.getDay()];
 
         html += `<div class="sesion ${est.asistida ? 'asistida' : ''}" data-fecha="${s.fecha}">`;
-        html += `<div class="fecha-bloque">`;
-        html += `<div class="fecha-dia">${diaNum}</div>`;
-        html += `<div class="fecha-semana">${diaSemana}</div>`;
-        html += `</div>`;
+        html += `<div class="fecha-bloque"><div class="fecha-dia">${diaNum}</div><div class="fecha-semana">${diaSemana}</div></div>`;
         html += `<div class="info-sesion">`;
-        html += `<div class="titulo-sesion">`;
-        html += `<span>${s.titulo}</span>`;
-        html += `<span class="etiqueta ${et.clase}">${et.texto}</span>`;
-        html += `</div>`;
+        html += `<div class="titulo-sesion"><span>${s.titulo}</span><span class="etiqueta ${et.clase}">${et.texto}</span></div>`;
         html += `<textarea class="nota-input" data-fecha="${s.fecha}" placeholder="Agregar nota o acuerdo...">${est.nota || ''}</textarea>`;
         html += `</div>`;
-        html += `<div class="acciones">`;
-        html += `<label title="Marcar asistencia"><input type="checkbox" class="check-asistencia" data-fecha="${s.fecha}" ${est.asistida ? 'checked' : ''}></label>`;
-        html += `</div>`;
+        html += `<div class="acciones"><label title="Marcar asistencia"><input type="checkbox" class="check-asistencia" data-fecha="${s.fecha}" ${est.asistida ? 'checked' : ''}></label></div>`;
         html += `</div>`;
       });
-      html += `</div>`;
-      html += `</div>`;
+      html += `</div></div>`;
     });
-    contenedor.innerHTML = html;
+    contenedorAgenda.innerHTML = html;
   }
 
-  // Actualizar resumen
+  actualizarResumen();
+  bindAgendaEvents();
+}
+
+function actualizarResumen() {
   const total = SESIONES.length;
   const consejos = SESIONES.filter(s => s.tipo === 'consejo').length;
   const asambleas = SESIONES.filter(s => s.tipo === 'asamblea').length;
@@ -388,22 +514,23 @@ function render() {
 
   resumenEl.innerHTML = `
     <span><strong>${total}</strong> total</span>
-    <span><strong>${consejos}</strong> consejos</span>
-    <span><strong>${asambleas}</strong> asambleas</span>
-    <span><strong>${extras}</strong> extra</span>
+    <span><strong>${consejos}</strong> consejos ord.</span>
+    <span><strong>${asambleas}</strong> asambleas ord.</span>
+    <span><strong>${extras}</strong> extraordinarias</span>
     <span><strong>${asistidas}</strong> asistidas ✅</span>
   `;
+}
 
-  // Eventos
-  contenedor.querySelectorAll('.mes-header').forEach(h => {
+function bindAgendaEvents() {
+  contenedorAgenda.querySelectorAll('.mes-header').forEach(h => {
     h.addEventListener('click', () => {
       const mes = h.dataset.mes;
-      const contenido = contenedor.querySelector(`[data-mes-contenido="${mes}"]`);
+      const contenido = contenedorAgenda.querySelector(`[data-mes-contenido="${mes}"]`);
       contenido.classList.toggle('oculto');
     });
   });
 
-  contenedor.querySelectorAll('.nota-input').forEach(ta => {
+  contenedorAgenda.querySelectorAll('.nota-input').forEach(ta => {
     ta.addEventListener('input', () => {
       const f = ta.dataset.fecha;
       if (!estado[f]) estado[f] = {};
@@ -412,36 +539,143 @@ function render() {
     });
   });
 
-  contenedor.querySelectorAll('.check-asistencia').forEach(cb => {
+  contenedorAgenda.querySelectorAll('.check-asistencia').forEach(cb => {
     cb.addEventListener('change', () => {
       const f = cb.dataset.fecha;
       if (!estado[f]) estado[f] = {};
       estado[f].asistida = cb.checked;
       guardarEstado(estado);
-      render();
+      renderAgenda();
     });
   });
 }
 
 // ============================================================
-// FILTROS Y BÚSQUEDA
+// RENDER CALENDARIO MENSUAL
 // ============================================================
+const calGrid = document.getElementById('calGrid');
+const calTitle = document.getElementById('calTitle');
+const calDetalle = document.getElementById('calDetalle');
+
+function renderCalendario() {
+  const y = calFechaActual.getFullYear();
+  const m = calFechaActual.getMonth();
+  calTitle.textContent = `${MESES[m]} ${y}`;
+
+  // Primer día del mes y ajuste a lunes
+  const firstDay = new Date(y, m, 1);
+  const startDay = new Date(firstDay);
+  const dayOfWeek = (firstDay.getDay() + 6) % 7; // lunes=0 ... dom=6
+  startDay.setDate(firstDay.getDate() - dayOfWeek);
+
+  const weekdays = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  let html = '';
+  weekdays.forEach(w => html += `<div class="cal-weekday">${w}</div>`);
+
+  const hoyKey = keyFromDate(new Date());
+  let cursor = new Date(startDay);
+
+  for (let i = 0; i < 42; i++) {
+    const key = keyFromDate(cursor);
+    const enMes = cursor.getMonth() === m && cursor.getFullYear() === y;
+    const esHoy = key === hoyKey;
+    const feriado = HOLIDAYS[key];
+    const sesionesDia = SESIONES.filter(s => s.fecha === key);
+
+    let cls = 'cal-cell';
+    if (!enMes) cls += ' other';
+    if (esHoy) cls += ' today';
+    if (feriado) cls += ' holiday';
+
+    html += `<div class="${cls}" data-fecha="${key}">`;
+    html += `<div class="cal-day-num"><span>${cursor.getDate()}</span>`;
+    if (feriado) {
+      const shortF = feriado.length > 11 ? feriado.slice(0, 10) + '…' : feriado;
+      html += `<span class="cal-holiday-tag" title="${feriado}">${shortF}</span>`;
+    }
+    html += `</div>`;
+
+    if (sesionesDia.length) {
+      html += `<div class="cal-eventos">`;
+      sesionesDia.forEach(s => {
+        html += `<div class="cal-evento ${s.tipo}">${s.etiquetaCorta}</div>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  calGrid.innerHTML = html;
+
+  calGrid.querySelectorAll('.cal-cell').forEach(cell => {
+    cell.addEventListener('click', () => mostrarDetalleDia(cell.dataset.fecha));
+  });
+}
+
+function mostrarDetalleDia(key) {
+  const d = parseFecha(key);
+  const feriado = HOLIDAYS[key];
+  const sesionesDia = SESIONES.filter(s => s.fecha === key);
+
+  let html = `<h3>${DIAS_SEMANA[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+  if (feriado) html += ` · <span style="color:var(--naranja)">${feriado}</span>`;
+  html += `</h3>`;
+
+  if (sesionesDia.length === 0) {
+    html += `<div class="vacio">No hay sesiones programadas para este día.</div>`;
+  } else {
+    sesionesDia.forEach(s => {
+      const et = etiquetaTipo(s.tipo);
+      html += `<div class="detalle-item">`;
+      html += `<span class="titulo">${s.titulo}</span>`;
+      html += `<span class="tipo-tag ${et.clase}">${et.texto}</span>`;
+      const est = estado[s.fecha] || {};
+      if (est.nota) html += `<div style="margin-top:6px; font-size:13px; color:#475569;">📝 ${est.nota}</div>`;
+      html += `</div>`;
+    });
+  }
+  calDetalle.innerHTML = html;
+}
+
+// ============================================================
+// EVENTOS GENERALES
+// ============================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
 document.querySelectorAll('.filtro-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     filtroActual = btn.dataset.filtro;
-    render();
+    renderAgenda();
   });
 });
 
 document.getElementById('buscador').addEventListener('input', (e) => {
   textoBusqueda = e.target.value.trim();
-  render();
+  renderAgenda();
+});
+
+document.getElementById('calPrev').addEventListener('click', () => {
+  calFechaActual = new Date(calFechaActual.getFullYear(), calFechaActual.getMonth() - 1, 1);
+  renderCalendario();
+});
+document.getElementById('calNext').addEventListener('click', () => {
+  calFechaActual = new Date(calFechaActual.getFullYear(), calFechaActual.getMonth() + 1, 1);
+  renderCalendario();
 });
 
 // Inicial
-render();
+renderAgenda();
+renderCalendario();
 </script>
 </body>
 </html>
